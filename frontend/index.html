@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 研发管理平台</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
+    <style>
+        body { margin: 0; font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑', Arial, sans-serif; background-color: #f5f7fa; }
+        #app { height: 100vh; }
+    </style>
+</head>
+<body>
+    <div id="app">正在加载应用...</div>
+
+    <!-- Libraries -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vue-demi/0.14.6/index.iife.min.js"></script>
+    <script src="https://unpkg.com/pinia@2/dist/pinia.iife.js"></script>
+    <script src="https://unpkg.com/vue-router@4/dist/vue-router.global.js"></script>
+    <script src="https://unpkg.com/element-plus"></script>
+    <script src="https://unpkg.com/@element-plus/icons-vue"></script>
+    <script src="https://unpkg.com/vue3-sfc-loader"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+
+    <!-- App Entry -->
+    <script type="module">
+        console.log('App initialization started');
+        import { options } from '/src/loader_options.js';
+        const { loadModule } = window['vue3-sfc-loader'];
+
+        const app = Vue.createApp(Vue.defineAsyncComponent(() => {
+            console.log('Loading App.vue...');
+            return loadModule('/src/App.vue', options);
+        }));
+        
+        // Setup Pinia
+        const pinia = Pinia.createPinia();
+        app.use(pinia);
+
+        // Setup Router
+        import router from '/src/router/index.js';
+        app.use(router);
+        
+        // Setup Element Plus
+        app.use(ElementPlus);
+        for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+            app.component(key, component)
+        }
+
+        // Global Date Formatter
+        app.config.globalProperties.$formatDate = (dateStr) => {
+            if (!dateStr) return '';
+            let d = dateStr;
+            if (typeof d === 'string') {
+                // 如果没有包含 Z 或 +，说明是后端传来的本地时间字符串
+                if (!d.includes('Z') && !d.includes('+')) {
+                    if (!d.includes('T')) {
+                        d = d.replace(' ', 'T');
+                    }
+                    // 注意：这里不要加 'Z'，直接 new Date(d) 会被浏览器解析为本地时间
+                }
+            }
+            return new Date(d).toLocaleString('zh-CN', { 
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false 
+            }).replace(/\//g, '-');
+        };
+
+        app.mount('#app');
+        console.log('App mounted');
+    </script>
+</body>
+</html>
